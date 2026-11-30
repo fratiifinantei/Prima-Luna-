@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prima lună: prototip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un coleg care te provoacă, nu un profesor; cifre reale din 2026, fără morală
+   IDEA: bonul de la casă și eticheta galbenă de preț din supermarket
+   PICTURE: jocul însuși: soldul mare ca în aplicația băncii, calendarul de 30 de zile, cartea deciziei
+   COLOUR and TYPE: galben de etichetă, negru de tuș, roșu de minus; Rubik pentru text, IBM Plex Mono pentru sume
+   LAYOUT: o coloană de telefon; peste 900px carnetul stă în dreapta jocului */
+:root{color-scheme:light dark;--bg:light-dark(#ffe14a,#15140f);--paper:light-dark(#fff,#23221b);--ink:light-dark(#161512,#f3f0e4);--mute:light-dark(#555144,#b3ad98);--line:light-dark(#efe9d2,#3a382d);--red:light-dark(#c8102e,#ff6b6b);--green:light-dark(#0f7a43,#62d394);--tag:#ffe14a;--tagink:#161512;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+.app{max-width:1080px;margin:0 auto;padding:18px max(4vw,14px) 110px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:900px){.app{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}.top,.wallet{grid-column:1/-1}.ledger{position:sticky;top:16px}}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:clamp(30px,6.4vw,48px);line-height:1.02;font-weight:800;letter-spacing:-.025em}
+.brand p{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.pill{font:600 14px/1 var(--mono);background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:9px 13px;white-space:nowrap}
+.box{background:var(--paper);border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink)}
+.wallet{padding:16px 18px}
+.bal{display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
+.lbl{font-size:14px;color:var(--mute)}
+.amt{font:600 clamp(36px,9vw,56px)/1 var(--mono);letter-spacing:-.03em;white-space:nowrap}
+.neg{color:var(--red)}
+.cal{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;margin-top:14px}
+.cal i{height:16px;border-radius:3px;background:var(--line)}
+.cal i.d{background:var(--ink)}
+.cal i.n{background:var(--tag);box-shadow:inset 0 0 0 1.5px var(--tagink)}
+.card{padding:clamp(18px,3vw,26px)}
+.k{margin:0 0 6px;font-size:14px;font-weight:500;color:var(--mute)}
+.card h2{margin:0 0 10px;font-size:clamp(24px,4.8vw,32px);line-height:1.08;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
+.card h2:focus{outline:none}
+.card p{margin:0 0 12px;max-width:62ch}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:54px;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--paper);text-align:left;cursor:pointer;font-weight:500;line-height:1.3}
+.opt:hover,.life:hover{background:var(--tag);color:var(--tagink)}
+.opt small{display:block;font-size:13.5px;font-weight:400;opacity:.78;margin-top:2px}
+.c{font:600 15px var(--mono);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 20px;border:2px solid var(--ink);border-radius:12px;background:var(--ink);color:var(--paper);font-weight:700;cursor:pointer}
+.btn.alt{background:var(--paper);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+:is(.opt,.btn,.life,input):focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.lives{display:grid;gap:12px;margin-top:16px}
+.life{display:block;width:100%;text-align:left;padding:14px 16px;border:2px solid var(--ink);border-radius:14px;background:var(--paper);cursor:pointer}
+.life b{display:block;font-size:18px;line-height:1.2}
+.life>span{display:block;font-size:14px;opacity:.8}
+.life .nums{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font:500 14px var(--mono);opacity:1}
+.fx{list-style:none;margin:8px 0 0;padding:0;font:500 15px/1.4 var(--mono)}
+.fx li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px dashed var(--mute)}
+.fx li span:last-child{white-space:nowrap}
+.fx label{display:flex;align-items:center;gap:10px;cursor:pointer;font-family:Rubik,system-ui,sans-serif}
+.fx input{width:22px;height:22px;flex:none;accent-color:var(--red)}
+.fx .t{font-weight:600;border-bottom:0}
+.tag{display:inline-block;background:var(--tag);color:var(--tagink);border:2px solid var(--tagink);border-radius:10px;padding:10px 16px 12px;transform:rotate(-2deg);margin:2px 0 14px;box-shadow:3px 3px 0 var(--ink)}
+.tag s{display:block;font:500 14px var(--mono);color:#a0101f}
+.tag b{display:block;font:600 34px/1 var(--mono);letter-spacing:-.03em}
+.tag em{display:block;font-style:normal;font-size:13px;font-weight:700;margin-top:4px}
+.panel{margin:16px 0 4px;padding:14px 16px;border-radius:12px;background:var(--line)}
+.panel h3{margin:0 0 8px;font-size:15px;line-height:1.3}
+.panel p{margin:0}
+.row{margin:9px 0}
+.row>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.v{font:600 14px var(--mono);white-space:nowrap}
+.bar{height:10px;border-radius:5px;background:var(--paper);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--mute)}
+.row.me .bar i{background:var(--red)}
+.row.me>div:first-child{font-weight:700}
+.src{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.lesson{margin:14px 0 0!important;padding-left:12px;border-left:4px solid var(--red);font-weight:500}
+blockquote{margin:14px 0;padding:0;font-size:17px;font-style:italic}
+blockquote cite{display:block;margin-top:4px;font-size:13.5px;font-style:normal;color:var(--mute)}
+.wheel{width:min(270px,72vw);margin:6px auto 10px}
+.wheel svg{display:block;width:100%;height:auto}
+.spin{transform-box:view-box;transform-origin:50% 50%;transition:transform 2.4s cubic-bezier(.12,.8,.18,1)}
+.rng{width:100%;margin:18px 0 6px;accent-color:var(--red);height:32px}
+.guess{font:600 clamp(34px,8vw,48px)/1 var(--mono);text-align:center;margin:6px 0}
+.rcpt{font:500 14px/1.55 var(--mono);background:light-dark(#fffef6,#1b1a14);border:1.5px dashed var(--mute);border-radius:6px;padding:14px 16px;margin:12px 0}
+.rcpt div{display:flex;justify-content:space-between;gap:12px}
+.rcpt div span:last-child{white-space:nowrap}
+.rcpt .h{justify-content:center;font-weight:600;margin-bottom:8px}
+.rcpt .tt{border-top:1.5px dashed var(--mute);margin-top:8px;padding-top:8px;font-weight:600}
+.stm .bar i{background:var(--ink)}
+.stm .row.inc .bar i{background:var(--green)}
+.stm .row.sm .bar i{background:var(--red)}
+.stm .row.loan .bar i{background:var(--mute)}
+.verdict{margin:16px 0 0;padding:14px 16px;border-radius:12px;border:2px solid var(--ink);font-weight:600}
+.verdict.bad{background:light-dark(#ffe0e3,#3a1a1d)}
+.verdict.ok{background:light-dark(#fff6c4,#35311a)}
+.verdict.good{background:light-dark(#dcf5e6,#173322)}
+.verdict b{display:block;font:600 clamp(28px,6vw,36px)/1.1 var(--mono);margin:4px 0}
+.verdict small{display:block;font-size:14px;font-weight:400}
+.h3{font-size:22px!important;margin-top:26px!important}
+.ledger{padding:16px 18px}
+.ledger h3{margin:0;font-size:19px}
+.ledger>p{margin:2px 0 10px;font-size:14px;color:var(--mute)}
+.ledger ol{list-style:none;margin:0;padding:0;font:500 14px/1.4 var(--mono)}
+.ledger li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.ledger li small{grid-column:1/-1;font-size:12.5px;color:var(--mute)}
+.ledger li b{font-weight:600;white-space:nowrap}
+.ledger li.in b{color:var(--green)}
+.ledger .sum{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font:600 14px var(--mono)}
+.toasts{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:grid;gap:6px;width:min(420px,calc(100% - 28px));pointer-events:none;z-index:9}
+.toast{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:8px;background:var(--ink);color:var(--paper);font:600 13.5px var(--mono);animation:tt 2.6s ease forwards}
+@keyframes tt{0%{opacity:0;transform:translateY(10px)}12%,78%{opacity:1;transform:none}100%{opacity:0}}
+.note{margin-top:16px!important;font-size:13.5px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.spin{transition:none}.toast{animation:none}}
+@media(max-width:600px){.box{box-shadow:3px 3px 0 var(--ink)}}
+</style>
+</head>
+<body>
+<main class="app">
+ <header class="top">
+  <div class="brand"><h1>Prima lună pe cont propriu</h1><p>Varianta de buzunar a jocului · 3 minute</p></div>
+  <div class="pill" id="day" hidden>1 oct</div>
+ </header>
+ <section class="wallet box" id="wallet" hidden aria-label="Contul tău">
+  <div class="bal"><span class="lbl" id="who">Sold</span><span class="amt" id="bal">0 lei</span></div>
+  <div class="lbl" id="perday"></div>
+  <div class="cal" id="cal" aria-hidden="true"></div>
+ </section>
+ <section class="card box" id="card"></section>
+ <aside class="ledger box" id="ledger" hidden>
+  <h3>Carnetul tău</h3>
+  <p>Aici se notează ce cheltui. Doar deciziile mari, ca la mai toată lumea.</p>
+  <ol id="lines"></ol>
+  <div class="sum"><span>Cheltuieli notate</span><span id="noted">0 lei</span></div>
+ </aside>
+</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const nf = new Intl.NumberFormat('ro-RO');
+const lei = n => (n < 0 ? '−' : '') + nf.format(Math.abs(Math.round(n))) + ' lei';
+const leiD = n => { const a = Math.abs(Math.round(n)); return (n < 0 ? '−' : '') + nf.format(a) + (a % 100 >= 20 || (a >= 100 && a % 100 === 0) ? ' de lei' : ' lei'); };
+const de = n => n % 100 >= 20 || (n >= 100 && n % 100 === 0) ? n + ' de' : '' + n;
+const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '') + nf.format(Math.abs(Math.round(n))) + ' lei';
+const MO = 'oct';
+const LIVES = [
+ {t:'Student la Iași, la cămin', w:'Andrei, anul I la Politehnică', inc:2000, src:'1.600 de la părinți + 400 din joburi ocazionale', fx:[['Loc la cămin, cu utilități',450],['Abonament de transport',130],['Telefon',40]]},
+ {t:'Studentă la Cluj, cameră la comun', w:'Mara, anul I la Litere', inc:3000, src:'2.000 de la părinți + 1.000 din job de weekend', fx:[['Partea ta de chirie',1300],['Utilități: curent, gaz, internet',300],['Abonament de transport',80],['Telefon',40]]},
+ {t:'Primul job, cu salariul minim', w:'Vlad, vânzător, stă cu un prieten', inc:2699, src:'salariul minim net din 2026', fx:[['Partea ta de chirie',800],['Utilități',200],['Transport',120],['Telefon',40]]}
+];
+const SUBS = [['stream','Streaming: filme și muzică',45],['gym','Abonament la sală',150]];
+const FOOD = [['Gătesc acasă','Cumpărături la supermarket, mănânci ce gătești',170],['Cantina și meniul zilei','Nu gătești, dar nici nu comanzi',230],['Livrări și mâncat în oraș','Rapid și comod',400]];
+const SMALL = [
+ [['Suc și covrig în pauză',12],['Cafea la automat',7],['Bolt, că ai întârziat',22]],
+ [['Snack-uri din pauze',15],['Bubble tea',22],['Abonament la o aplicație',8],['Taxă de livrare',8]],
+ [['Suc și chipsuri',14],['Încă un Bolt',19],['Cafea',9],['Skin în joc, „doar” 24 de lei',24]],
+ [['Shaorma după ieșire',28],['Suc',7],['Cadou mic pentru o colegă',19]]
+];
+const WK = [[1,7],[8,14],[15,21],[22,30]];
+const PARTY = [['Merg, normal','Contribuția plus Bolt-ul de la final',110],['Propun ceva mai ieftin','Venim cu ceva de acasă, ne întoarcem cu autobuzul',45],['Le spun direct că nu-mi permit','',0],['Zic că nu pot, fără să spun de ce','',0]];
+const Q8 = [['Le-ar spune direct că nu-și permit',39],['Ar căuta o variantă mai ieftină',32],['Ar accepta, chiar dacă renunță la altceva',15],['Ar refuza fără să spună de ce',11],['Nu știu',3]];
+const PARTY_Q8 = [2,1,0,3];
+const SHOES = [['Îi iau acum','O singură plată',420],['Îi iau în 4 rate de 105 lei','„Fără dobândă”: acum plătești prima rată',105],['Îi pun pe listă și mai aștept 48 de ore','',0],['Nu, am deja o pereche','',0]];
+const CONCERT = [['Merg la tot','Biletul de 150 de lei, plus ieșirea de după',230],['Merg doar la concert','Fără ieșirea de după',150],['Propun altceva: film și pizza acasă','Împărțim nota',40],['Luna asta nu-mi permit','',0]];
+const Q7 = [['Da, din când în când',44],['Nu, niciodată',37],['Nu m-am gândit la asta',13],['Da, destul de des',6]];
+const BANK = [['Un împrumut rapid online','Iei 500 de lei acum, dai înapoi 650 pe 1 noiembrie',500],['Ceri bani de la părinți','300 de lei, dacă pot',300],['Vinzi ceva pe OLX','Căștile vechi: 150 de lei',150]];
+const WHEEL = [
+ {l:'Ecran', t:'Ți-a căzut telefonul. Ecran nou: 450 de lei.', c:450, k:'neprev', n:'Ecran nou la telefon'},
+ {l:'Răceală', t:'Ai răcit. Medicamente și ceaiuri: 85 de lei.', c:85, k:'neprev', n:'Medicamente'},
+ {l:'Ghete', t:'Ți s-au rupt ghetele, iar vine iarna: 180 de lei.', c:180, k:'neprev', n:'Ghete noi'},
+ {l:'SMS', t:'Primești un SMS: „Coletul tău e reținut. Plătește taxa de 4,99 lei aici.” Nu aștepți niciun colet.', c:0, sms:1},
+ {l:'Bunica', t:'Bunica îți trimite 100 de lei „de-o pizza”.', c:-100, n:'De la bunica'},
+ {l:'Abonament', t:'Ai uitat de perioada gratuită a unei aplicații. S-a reînnoit singură: 60 de lei.', c:60, k:'abon', n:'Abonament reînnoit singur'}
+];
+const card = $('#card');
+let S, timers = [];
+const reset = () => {
+ timers.forEach(clearTimeout); timers = [];
+ S = {life:null, inc:0, bal:0, cat:{fixe:0,abon:0,mancare:0,prieteni:0,cump:0,neprev:0,marunte:0}, inn:{bunica:0,parinti:0,vanzare:0,imprumut:0}, ifn:0, rate:0, defer:false, offered:false, small:[], pend:[], led:[], w:-1, step:'intro', subs:{}, guess:60, bank:-1, choice:0, wheel:0, smsPaid:false, offerNo:0, bchoice:0};
+};
+const dl = () => S.w < 0 ? '1 ' + MO : WK[S.w][0] + '–' + WK[S.w][1] + ' ' + MO;
+const spend = (txt, c, cat) => { S.bal -= c; S.cat[cat] += c; S.led.push([dl(), txt, -c]); };
+const earn = (txt, c, key) => { S.bal += c; S.inn[key] += c; S.led.push([dl(), txt, c]); };
+const opt = (a, i, o, inflow) => `<button class="opt" data-a="${a}" data-v="${i}"><span>${o[0]}${o[1] ? `<small>${o[1]}</small>` : ''}</span><span class="c">${typeof o[2] === 'string' ? o[2] : inflow ? sg(o[2]) : o[2] ? sg(-o[2]) : '0 lei'}</span></button>`;
+const btn = (a, t) => `<div class="btns"><button class="btn" data-a="${a}">${t}</button></div>`;
+const bars = (h, rows, me) => `<div class="panel"><h3>${h}</h3>${rows.map((r, i) => `<div class="row ${i === me ? 'me' : ''}"><div><span>${r[0]}${i === me ? ' · ca tine' : ''}</span><span class="v">${r[1]}%</span></div><div class="bar"><i style="width:${r[1]}%"></i></div></div>`).join('')}<p class="src">Sondajul nostru: 62 de elevi, noiembrie 2026</p></div>`;
+
+const toast = it => {
+ const d = document.createElement('div'); d.className = 'toast';
+ const a = document.createElement('span'); a.textContent = it[0];
+ const b = document.createElement('span'); b.textContent = sg(-it[1]);
+ d.append(a, b); $('#toasts').append(d); setTimeout(() => d.remove(), 2700);
+};
+const applySmall = (it, show) => { S.bal -= it[1]; S.cat.marunte += it[1]; S.small.push(it); if (show) toast(it); wallet(); };
+const queueSmall = w => SMALL[w].forEach((it, i) => {
+ S.pend.push(it);
+ timers.push(setTimeout(() => { const j = S.pend.indexOf(it); if (j > -1) { S.pend.splice(j, 1); applySmall(it, true); } }, 900 + i * 1400));
+});
+const flush = () => { timers.forEach(clearTimeout); timers = []; S.pend.splice(0).forEach(it => applySmall(it, false)); };
+
+const ledger = () => {
+ $('#lines').innerHTML = S.led.map(l => `<li class="${l[2] > 0 ? 'in' : ''}"><span>${l[1]}</span><b>${sg(l[2])}</b><small>${l[0]}</small></li>`).join('');
+ $('#noted').textContent = lei(S.led.filter(l => l[2] < 0).reduce((s, l) => s - l[2], 0));
+};
+const wallet = () => {
+ const on = S.step !== 'intro' && S.step !== 'life';
+ $('#wallet').hidden = !on; $('#day').hidden = !on; $('#ledger').hidden = !on;
+ if (!on) return;
+ const end = S.step === 'guess' || S.step === 'reveal';
+ const b = $('#bal'); b.textContent = lei(S.bal); b.classList.toggle('neg', S.bal < 0);
+ $('#who').textContent = S.life.w;
+ const a = S.w < 0 ? 1 : WK[S.w][0], z = S.w < 0 ? 1 : WK[S.w][1], left = 31 - a;
+ $('#perday').textContent = end ? 'Luna s-a terminat' : S.bal > 0 ? `${leiD(S.bal / left)} pe zi, pentru ${de(left)} zile` : `Ești pe minus și mai sunt ${de(left)} zile`;
+ $('#day').textContent = end ? '31 ' + MO : dl();
+ $('#cal').innerHTML = Array.from({length: 30}, (_, i) => `<i class="${end || i + 1 < a ? 'd' : i + 1 <= z ? 'n' : ''}"></i>`).join('');
+ ledger();
+};
+
+const wheelSvg = () => {
+ const cx = 130, cy = 130, r = 118, rad = d => d * Math.PI / 180;
+ const seg = WHEEL.map((s, i) => {
+  const a0 = rad(i * 60 - 90), a1 = rad(i * 60 - 30), am = rad(i * 60 - 60);
+  const f = i % 2 ? 'var(--paper)' : 'var(--tag)', tf = i % 2 ? 'var(--ink)' : 'var(--tagink)';
+  return `<path d="M${cx} ${cy}L${(cx + r * Math.cos(a0)).toFixed(1)} ${(cy + r * Math.sin(a0)).toFixed(1)}A${r} ${r} 0 0 1 ${(cx + r * Math.cos(a1)).toFixed(1)} ${(cy + r * Math.sin(a1)).toFixed(1)}Z" fill="${f}" stroke="var(--ink)" stroke-width="2"/><text x="${(cx + 76 * Math.cos(am)).toFixed(1)}" y="${(cy + 76 * Math.sin(am) + 4).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${tf}" font-family="Rubik,system-ui,sans-serif">${s.l}</text>`;
+ }).join('');
+ return `<svg viewBox="0 0 260 260" role="img" aria-label="Roata neprevăzutului"><g class="spin" id="spin">${seg}<circle cx="${cx}" cy="${cy}" r="14" fill="var(--ink)"/></g><path d="M118 1h24l-12 24z" fill="var(--red)" stroke="var(--ink)" stroke-width="2"/></svg>`;
+};
+
+const R = {};
+R.intro = () => `<p class="k">Ai 19 ani. E 1 octombrie.</p><h2>Îți ajung banii până pe 31?</h2><p>Alegi o viață, plătești chiria și treci prin patru săptămâni: mâncare, prieteni, oferte „doar azi” și neprevăzute. La final afli unde ți-au dispărut banii.</p><div class="panel"><h3>77% dintre colegii noștri de liceu</h3><p>spun că banii le dispar fără să știe exact pe ce.</p><p class="src">Sondajul nostru: 62 de elevi, noiembrie 2026</p></div>${btn('start', 'Începe luna')}<p class="note">Prototipul proiectului „Prima lună pe cont propriu”. Cifrele sunt aproximative, pentru 2026.</p>`;
+R.life = () => `<p class="k">Înainte de 1 octombrie</p><h2>Cine ești la 19 ani?</h2><p>Fiecare viață are alt venit și alte cheltuieli fixe.</p><div class="lives">${LIVES.map((l, i) => { const f = l.fx.reduce((s, x) => s + x[1], 0); return `<button class="life" data-a="life" data-v="${i}"><b>${l.t}</b><span>${l.w}</span><span class="nums"><span>Venit ${lei(l.inc)}</span><span>Fixe ${lei(f)}</span><span>Rămân ${lei(l.inc - f)}</span></span></button>`; }).join('')}</div>`;
+const fxTot = () => S.life.fx.reduce((s, x) => s + x[1], 0) + SUBS.reduce((s, x) => s + (S.subs[x[0]] ? x[2] : 0), 0);
+R.fixe = () => `<p class="k">1 octombrie · ziua plăților</p><h2>Întâi pleacă ce e obligatoriu</h2><p>Venitul tău: <b>${leiD(S.inc)}</b> (${S.life.src}). Înainte de orice altceva, plătești fixele.</p><ul class="fx">${S.life.fx.map(x => `<li><span>${x[0]}</span><span>${lei(x[1])}</span></li>`).join('')}${SUBS.map(x => `<li><label><input type="checkbox" data-s="${x[0]}" ${S.subs[x[0]] ? 'checked' : ''}>${x[1]}</label><span>${lei(x[2])}</span></li>`).join('')}<li class="t"><span>Total pe 1 octombrie</span><span id="fxt">${lei(fxTot())}</span></li><li class="t"><span>Îți rămân pentru 30 de zile</span><span id="fxr">${lei(S.inc - fxTot())}</span></li></ul>${btn('pay', 'Plătește și începe luna')}`;
+R.food = () => `<p class="k">Săptămâna ${S.w + 1} din 4 · ${dl()}</p><h2>Ce mănânci săptămâna asta?</h2><p>${S.w === 0 ? 'Pentru 69% dintre colegii noștri, cei mai mulți bani pleacă pe mâncare și băuturi.' : 'Aceeași întrebare, în fiecare săptămână.'}</p><div class="opts">${FOOD.map((f, i) => opt('food', i, f)).join('')}</div>`;
+const EV = [
+ () => `<p class="k">Săptămâna 1 · Prietenii</p><h2>Vineri e petrecerea de început de an</h2><p>Toată lumea pune bani de mâncare și băutură, iar la final luați un Bolt înapoi. Colegul tău de apartament merge sigur și insistă să vii.</p><div class="opts">${PARTY.map((o, i) => opt('party', i, o)).join('')}</div>`,
+ () => `<p class="k">Săptămâna 2 · Feed-ul</p><h2>Adidașii pe care îi vrei de mult sunt la reducere</h2><div class="tag"><s>600 lei</s><b>420 lei</b><em>Doar azi · −30%</em></div><p>Reclama îți apare de trei ori pe zi. Jos scrie mic: „sau 4 rate de 105 lei, fără dobândă”.</p><div class="opts">${SHOES.map((o, i) => opt('shoes', i, o)).join('')}</div>`,
+ () => `<p class="k">Săptămâna 3 · Neprevăzutul</p><h2>Învârte roata. Viața nu te întreabă.</h2><div class="wheel">${wheelSvg()}</div><div class="btns" style="justify-content:center"><button class="btn" data-a="spin">Învârte roata</button></div>`,
+ () => `<p class="k">Săptămâna 4 · Prietenii</p><h2>Concert sâmbătă și merge toată gașca</h2><p>Biletul costă 150 de lei, iar după concert ieșiți în oraș. E ultima săptămână din lună, iar în cont ai ${leiD(S.bal)}.</p><div class="opts">${CONCERT.map((o, i) => opt('concert', i, o)).join('')}</div>`
+];
+R.event = () => EV[S.w]();
+R.wres = () => { const s = WHEEL[S.wheel]; return `<p class="k">Săptămâna 3 · Neprevăzutul</p><h2>${s.c < 0 ? 'Noroc!' : 'Roata s-a oprit'}</h2><div class="wheel">${wheelSvg()}</div><p>${s.t}</p>${s.sms ? `<div class="opts">${opt('sms', 0, ['Plătesc, sunt doar 4,99 lei', 'Intri pe link și scrii datele cardului', '−4,99 lei'])}${opt('sms', 1, ['Verific în aplicația curierului', '', 0])}</div>` : btn('wok', s.c > 0 ? 'Plătește ' + leiD(s.c) : s.c < 0 ? 'Primește ' + leiD(-s.c) : 'Mai departe')}`; };
+R.after_wres = () => { const g = $('#spin'); if (g) { g.style.transition = 'none'; g.style.transform = `rotate(${-(S.wheel * 60 + 30)}deg)`; } };
+const FB = [
+ () => { const i = S.choice; return `<p class="k">Săptămâna 1 · Ce ar face colegii noștri</p><h2>${['Ai mers la petrecere', 'Ai propus ceva mai ieftin', 'Ai spus „nu-mi permit”', 'Ai refuzat fără să spui de ce'][i]}</h2><p>${['Distracție bună, dar 110 lei au plecat într-o singură seară.', 'Ai mers, ai stat cu ei și ai plătit mai puțin de jumătate.', 'Ai spus-o direct. A doua oară e mai ușor, iar prietenii adevărați înțeleg.', 'Ai scăpat de cheltuială, dar o să te întrebe din nou. „Nu-mi permit” e mai scurt.'][i]}</p>${bars('Ce ar face colegii noștri dacă o ieșire le depășește bugetul', Q8, PARTY_Q8[i])}<p class="lesson">Aproape unul din trei colegi n-ar spune direct „nu-mi permit”. La jocul adevărat exersăm exact propoziția asta.</p>${btn('next', 'Mai departe')}`; },
+ () => { const t = [['Ai luat adidașii', '420 de lei dintr-odată. Arată bine, dar restul lunii o să fie mai strâns.'], ['Ai luat adidașii în rate', 'Plătești 105 lei acum și câte 105 lei în fiecare dintre următoarele săptămâni. Ultima rată rămâne pentru noiembrie. „Fără dobândă” tot 420 de lei înseamnă.'], ['I-ai pus pe listă', 'Vezi săptămâna viitoare dacă îi mai vrei. De cele mai multe ori, cheful trece.'], ['Ai zis nu', 'Ai deja o pereche. Asta e toată întrebarea: am nevoie sau doar îmi place reclama?']][S.choice]; return `<p class="k">Săptămâna 2 · Ce au regretat colegii noștri</p><h2>${t[0]}</h2><p>${t[1]}</p><div class="panel"><h3>Haine și adidași</h3><p>au fost cele mai multe cheltuieli spontane regretate de colegii noștri: 10 din 34 de răspunsuri. Iar 73% cred că social media influențează mult cum cheltuim.</p><p class="src">Sondajul nostru: 62 de elevi, noiembrie 2026</p></div><p class="lesson">Regula celor 48 de ore: când vrei ceva ce nu era în plan, mai aștepți două zile. Dacă îl vrei și atunci, abia atunci decizi.</p>${btn('next', 'Mai departe')}`; },
+ () => { const s = WHEEL[S.wheel]; return `<p class="k">Săptămâna 3 · Neprevăzutul</p><h2>${s.sms ? (S.smsPaid ? 'A fost o țeapă' : 'Bine făcut, era țeapă') : s.c < 0 ? 'De data asta ai avut noroc' : 'Neprevăzutul nu te întreabă'}</h2><p>${s.sms ? (S.smsPaid ? 'Pe link ți-ai lăsat datele cardului, iar cu ele s-au plătit 800 de lei. Curierii nu-ți cer taxe prin SMS cu link.' : 'Nu aveai niciun colet. Când un SMS te grăbește să plătești pe un link, verifici întâi în aplicația oficială.') : s.c < 0 ? 'Data viitoare roata poate cădea pe ecranul spart. Atunci din ce bani plătești?' : 'Un ecran spart, o răceală sau un abonament uitat nu vin cu programare. Fără rezervă, plătești din banii de mâncare.'}</p><blockquote>„…să nu rămâi cu datorii datorită cheltuielilor ce apar spontan, cum ar fi medicamente, reparații la mașină și altele.”<cite>Un coleg, la întrebarea „ce ar fi trebuit să înveți până acum despre bani?”</cite></blockquote><p class="lesson">Rezerva: pui deoparte 10% din ce primești, chiar din prima zi. Pentru tine, asta înseamnă ${leiD(S.inc * 0.1)} pe lună.</p>${btn('next', 'Mai departe')}`; },
+ () => { const t = [['Ai mers la tot', 'Concert și ieșire: 230 de lei în ultima săptămână din lună.'], ['Ai mers doar la concert', 'Ai văzut concertul și ai sărit peste partea care costa în plus.'], ['Ai propus altceva', 'Film și pizza acasă, cu aceiași oameni, pentru 40 de lei.'], ['Ai spus „luna asta nu-mi permit”', 'Concerte o să mai fie. Chiria de pe 1 noiembrie sigur o să fie.']][S.choice]; return `<p class="k">Săptămâna 4 · Ce au simțit colegii noștri</p><h2>${t[0]}</h2><p>${t[1]}</p>${bars('Ai simțit vreodată că trebuie să cheltui ca să nu ratezi ceva cu prietenii?', Q7, -1)}${btn('next', 'Mai departe')}`; }
+];
+R.fb = () => FB[S.w]();
+R.bank = () => `<p class="k">Banca · ${dl()}</p><h2>Ești pe minus cu ${leiD(-S.bal)}</h2><p>${S.w < 3 ? `Mai sunt ${de(30 - WK[S.w][1])} zile până la sfârșitul lunii. De unde iei bani?` : 'Luna s-a terminat pe minus, iar pe 1 noiembrie vine din nou chiria. Cum acoperi gaura?'}</p><div class="opts">${BANK.map((o, i) => opt('bank', i, o, true)).join('')}</div>`;
+R.bfb = () => { const v = S.bchoice; return `<p class="k">Banca</p><h2>${['Ai luat un împrumut rapid', 'Ai cerut bani de la părinți', 'Ai vândut ceva'][v]}</h2><p>${['Ai primit 500 de lei azi, dar pe 1 noiembrie dai înapoi 650. Cei 150 de lei în plus sunt prețul grabei, iar luna viitoare începe deja pe minus.', 'De data asta au putut să te ajute. Peste un an poate nu vor putea, sau poate nu vei mai vrea să le ceri.', 'Ai acoperit o parte din gaură fără datorii. Dar nu ai mereu ce să vinzi.'][v]}</p><p class="lesson">O rezervă de 10%, pusă deoparte pe 1 octombrie, ar fi fost ${leiD(S.inc * 0.1)}.</p>${btn('cont', 'Mai departe')}`; };
+R.offer = () => `<p class="k">Săptămâna 4 · Lista ta</p><h2>Îți mai aduci aminte de adidași?</h2><div class="tag"><s>600 lei</s><b>420 lei</b><em>Tot −30%. Tot „doar azi”.</em></div><p>Au trecut mai mult de 48 de ore. Îi mai vrei?</p><div class="opts">${opt('offer', 0, ['Da, îi iau acum', '', 420])}${opt('offer', 1, ['Nu, mi-a trecut', '', 0])}</div>`;
+R.ofb = () => `<p class="k">Săptămâna 4 · Lista ta</p><h2>${S.offerNo ? 'Ți-a trecut, ca la cei mai mulți' : 'I-ai luat, dar cu capul limpede'}</h2><p>${S.offerNo ? 'Asta face regula celor 48 de ore.' : 'Ai decis după ce ai așteptat, nu din cauza unei reclame.'} Și ai mai văzut ceva: oferta „doar azi” era tot acolo după o săptămână.</p>${btn('next', 'Mai departe')}`;
+R.guess = () => `<p class="k">31 octombrie · Momentul 102</p><h2>Cât crezi că ai dat pe mărunțișuri?</h2><p>În carnet s-au notat deciziile mari. Dar în fiecare săptămână au mai plecat bani și pe lucruri de câțiva lei: un suc, un Bolt, o taxă de livrare. Ghicește totalul pe toată luna.</p><div class="guess" id="gv">${lei(S.guess)}</div><input class="rng" type="range" min="0" max="400" step="5" value="${S.guess}" id="gr" aria-label="Cât crezi că ai dat pe mărunțișuri">${btn('reveal', 'Arată-mi bonurile')}`;
+R.reveal = () => {
+ const sm = S.small.reduce((s, x) => s + x[1], 0);
+ const noted = S.led.filter(l => l[2] < 0).reduce((s, l) => s - l[2], 0);
+ const diff = sm - S.guess, debt = S.ifn + S.rate * 105, net = S.bal - debt;
+ const ins = [['Venit', S.inc], ['De la bunica', S.inn.bunica], ['De la părinți', S.inn.parinti], ['Din vânzări', S.inn.vanzare], ['Împrumut rapid, de dat înapoi', S.inn.imprumut]].filter(r => r[1] > 0);
+ const outs = [['Locuință și facturi', S.cat.fixe], ['Mâncare', S.cat.mancare], ['Prieteni și ieșiri', S.cat.prieteni], ['Cumpărături', S.cat.cump], ['Neprevăzute', S.cat.neprev], ['Abonamente', S.cat.abon], ['Mărunțișuri', S.cat.marunte]].filter(r => r[1] > 0);
+ const top = Math.max(...ins.map(r => r[1]), ...outs.map(r => r[1]));
+ const row = (r, cls) => `<div class="row ${cls}"><div><span>${r[0]}</span><span class="v">${cls === 'inc' || cls === 'loan' ? '+' : '−'}${lei(r[1])}</span></div><div class="bar"><i style="width:${(r[1] / top * 100).toFixed(1)}%"></i></div></div>`;
+ const v = net >= S.inc * 0.1 ? ['good', 'Ai trecut luna și ți-a rămas o rezervă', `Adică ${Math.round(net / S.inc * 100)}% din venit, exact ce-ți trebuie data viitoare când se învârte roata.`] : net >= 0 ? ['ok', 'Ai trecut luna, dar la limită', 'Fără rezervă: un ecran spart luna viitoare și ești pe minus.'] : ['bad', 'Luna s-a terminat pe minus', 'Iar pe 1 noiembrie vine din nou chiria.'];
+ const cand = [[S.cat.mancare - 680, `Cea mai mare scăpare: mâncarea. Ai dat ${leiD(S.cat.mancare)}; gătind în fiecare săptămână, ai fi dat ${leiD(680)}.`], [S.cat.prieteni, `Cea mai mare scăpare: ieșirile, ${leiD(S.cat.prieteni)}. Nu trebuie să renunți la prieteni, doar să propui mai des varianta ieftină.`], [S.cat.cump + S.rate * 105, 'Cea mai mare scăpare: adidașii, 420 de lei. Regula celor 48 de ore ți-ar fi lăsat banii în cont.'], [sm, `Cea mai mare scăpare: mărunțișurile, ${leiD(sm)}. Nu le-ai notat, așa că nici nu le-ai văzut.`]];
+ const tip = cand.reduce((a, b) => b[0] > a[0] ? b : a)[1];
+ return `<p class="k">31 octombrie · Momentul 102</p><h2>Mărunțișurile au fost ${leiD(sm)}</h2><p>${Math.abs(diff) <= 15 ? 'Ai ghicit aproape exact. Se întâmplă rar.' : diff > 0 ? `Tu ai zis ${leiD(S.guess)}. Au fost cu ${leiD(diff)} mai mult.` : `Tu ai zis ${leiD(S.guess)}, mai mult decât au fost. Măcar ai fost prudent.`}</p><div class="rcpt"><div class="h">Bonuri din plic · octombrie</div>${S.small.map(x => `<div><span>${x[0]}</span><span>${nf.format(x[1])}</span></div>`).join('')}<div class="tt"><span>Total</span><span>${lei(sm)}</span></div></div><p>În carnet s-au notat cheltuieli de ${leiD(noted)}. Banca spune că au plecat ${leiD(noted + sm)}. Diferența sunt exact bonurile de mai sus. Așa „dispar” banii pentru 77% dintre colegii noștri.</p><h2 class="h3">Extrasul tău pe octombrie</h2><div class="stm">${ins.map(r => row(r, r[1] === S.inn.imprumut && r[0].startsWith('Împrumut') ? 'loan' : 'inc')).join('')}${outs.map(r => row(r, r[0] === 'Mărunțișuri' ? 'sm' : '')).join('')}</div><div class="verdict ${v[0]}">${v[1]}<b>${lei(net)}</b><small>${debt ? `Sold pe 31 octombrie: ${leiD(S.bal)}, din care ${leiD(debt)} sunt deja datorați pentru noiembrie. ` : ''}${v[2]}</small></div><p class="lesson">${tip}</p><p class="note">La jocul adevărat e mai greu: bani de hârtie, colegi care insistă și o roată care se învârte de-adevăratelea.</p><div class="btns"><button class="btn" data-a="again">Joacă din nou</button><button class="btn alt" data-a="other">Alege altă viață</button></div>`;
+};
+
+const go = (step, focus = true) => {
+ S.step = step; card.innerHTML = R[step](); wallet();
+ if (R['after_' + step]) R['after_' + step]();
+ if (!focus) return;
+ const h = card.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({preventScroll: true}); }
+ const tgt = $('#wallet').hidden ? card : $('#wallet'), r = tgt.getBoundingClientRect();
+ if (r.top < 0 || r.top > innerHeight * 0.5) tgt.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+};
+const startWeek = w => {
+ flush(); S.w = w;
+ if (S.rate > 0 && w >= 2) { S.rate--; spend(`Rata ${4 - S.rate} din 4 la adidași`, 105, 'cump'); }
+ queueSmall(w); go('food');
+};
+const cont = () => {
+ if (S.w < 3) return startWeek(S.w + 1);
+ if (S.defer && !S.offered) { S.offered = true; return go('offer'); }
+ flush(); go('guess');
+};
+const afterFb = () => { flush(); if (S.bal < 0 && S.bank !== S.w) { S.bank = S.w; return go('bank'); } cont(); };
+const A = {
+ start: () => go('life'),
+ life: v => { S.life = LIVES[v]; S.inc = S.life.inc; S.bal = S.inc; S.led.push(['1 ' + MO, 'Venit: ' + S.life.src, S.inc]); go('fixe'); },
+ pay: () => { const f = S.life.fx.reduce((s, x) => s + x[1], 0); spend('Chirie, utilități, transport, telefon', f, 'fixe'); SUBS.forEach(x => { if (S.subs[x[0]]) spend(x[1], x[2], 'abon'); }); startWeek(0); },
+ food: v => { spend('Mâncare: ' + FOOD[v][0].toLowerCase(), FOOD[v][2], 'mancare'); go('event'); },
+ party: v => { S.choice = v; if (PARTY[v][2]) spend(v ? 'Petrecere, varianta ieftină' : 'Petrecere și Bolt', PARTY[v][2], 'prieteni'); go('fb'); },
+ shoes: v => { S.choice = v; if (v === 0) spend('Adidași', 420, 'cump'); if (v === 1) { S.rate = 3; spend('Rata 1 din 4 la adidași', 105, 'cump'); } if (v === 2) S.defer = true; go('fb'); },
+ spin: () => {
+  const b = card.querySelector('[data-a=spin]'); if (b) b.disabled = true;
+  S.wheel = Math.floor(Math.random() * WHEEL.length);
+  const g = $('#spin'); if (g) g.style.transform = `rotate(${1800 - (S.wheel * 60 + 30)}deg)`;
+  timers.push(setTimeout(() => go('wres'), matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 2600));
+ },
+ wok: () => { const s = WHEEL[S.wheel]; if (s.c > 0) spend(s.n, s.c, s.k); if (s.c < 0) earn(s.n, -s.c, 'bunica'); go('fb'); },
+ sms: v => { S.smsPaid = !v; if (!v) spend('Țeapă: datele cardului, pe un link din SMS', 800, 'neprev'); go('fb'); },
+ concert: v => { S.choice = v; if (CONCERT[v][2]) spend(['Concert și ieșire', 'Concert', 'Film și pizza acasă'][v], CONCERT[v][2], 'prieteni'); go('fb'); },
+ next: () => afterFb(),
+ bank: v => { S.bchoice = v; const o = BANK[v]; if (v === 0) { S.ifn += 650; earn('Împrumut rapid (dai înapoi 650)', 500, 'imprumut'); } if (v === 1) earn('De la părinți', 300, 'parinti'); if (v === 2) earn('Am vândut căștile vechi', 150, 'vanzare'); go('bfb'); },
+ cont: () => cont(),
+ offer: v => { S.offerNo = v; if (!v) spend('Adidași, după 48 de ore', 420, 'cump'); go('ofb'); },
+ reveal: () => go('reveal'),
+ again: () => { reset(); go('intro'); },
+ other: () => { reset(); go('life'); }
+};
+card.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b || b.disabled) return; const f = A[b.dataset.a]; if (f) f(+b.dataset.v); });
+card.addEventListener('change', e => { const s = e.target.dataset && e.target.dataset.s; if (!s) return; S.subs[s] = e.target.checked; $('#fxt').textContent = lei(fxTot()); $('#fxr').textContent = lei(S.inc - fxTot()); });
+card.addEventListener('input', e => { if (e.target.id !== 'gr') return; S.guess = +e.target.value; $('#gv').textContent = lei(S.guess); });
+reset(); go('intro', false);
+}
+</script>
+</body>
+</html>
